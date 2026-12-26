@@ -1,14 +1,13 @@
 diff --git a/MobileGlues-cpp/gl/glsl/glsl_for_es.cpp b/MobileGlues-cpp/gl/glsl/glsl_for_es.cpp
 --- a/MobileGlues-cpp/gl/glsl/glsl_for_es.cpp
 +++ b/MobileGlues-cpp/gl/glsl/glsl_for_es.cpp
-@@ -16,6 +16,7 @@
+@@ -16,7 +16,8 @@
  #include "glslang/SPIRV/GlslangToSpv.h"
+ 
  #include <string>
  #include <regex>
 +#include <vector>
  #include <strstream>
- #include <algorithm>
- #include <sstream>
 @@ -741,5 +742,84 @@
      return essl;
  }
