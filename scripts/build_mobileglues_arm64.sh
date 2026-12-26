@@ -22,6 +22,7 @@ mkdir -p "$WORK_DIR"
 git clone https://github.com/MobileGL-Dev/MobileGlues.git "$SOURCE_DIR"
 git -C "$SOURCE_DIR" checkout "$MOBILEGLUES_COMMIT"
 git -C "$SOURCE_DIR" submodule update --init --recursive
+git -C "$SOURCE_DIR" apply "$ROOT_DIR/patches/mobileglues/mc26x-output-arrays.patch"
 
 cmake -S "$SOURCE_DIR/MobileGlues-cpp" -B "$BUILD_DIR" -G Ninja \
   -DCMAKE_TOOLCHAIN_FILE="$NDK/build/cmake/android.toolchain.cmake" \
