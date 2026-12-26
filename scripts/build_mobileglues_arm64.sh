@@ -58,6 +58,7 @@ PY
 cmake -S "$SOURCE_DIR/MobileGlues-cpp" -B "$BUILD_DIR" -G Ninja \
   -DCMAKE_TOOLCHAIN_FILE="$NDK/build/cmake/android.toolchain.cmake" \
   -DANDROID_ABI=arm64-v8a \
+  -DCMAKE_ANDROID_ARCH_ABI=arm64-v8a \
   -DANDROID_PLATFORM=android-21 \
   -DCMAKE_BUILD_TYPE=Release \
   -DANDROID_STL=c++_static
@@ -71,11 +72,16 @@ if [[ ! -s "$LIBRARY" ]]; then
 fi
 
 LLVM_BIN="$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin"
-"$LLVM_BIN/llvm-strip" --strip-unneeded "$LIBRARY"
-"$LLVM_BIN/llvm-readelf" -h "$LIBRARY" | grep -q "AArch64" || {
-  echo "The generated MobileGlues library is not an AArch64 binary." >&2
+ELF_HEADER="$("$LLVM_BIN/llvm-readelf" -h "$LIBRARY")"
+printf '%s\\n' "$ELF_HEADER"
+if ! grep -Eiq 'AArch64|EM_AARCH64' <<<"$ELF_HEADER"; then
+  echo "MobileGlues was not compiled for arm64-v8a. CMake target settings:" >&2
+  grep -E '^(ANDROID_ABI|CMAKE_ANDROID_ARCH_ABI|CMAKE_SYSTEM_PROCESSOR|CMAKE_ANDROID_NDK):' "$BUILD_DIR/CMakeCache.txt" >&2 || true
+  echo "Compiler target flags:" >&2
+  grep -oE -- '--target=[^ ]+' "$BUILD_DIR/compile_commands.json" | sort -u >&2 || true
   exit 1
-}
+fi
+"$LLVM_BIN/llvm-strip" --strip-unneeded "$LIBRARY"
 
 DEST="$ROOT_DIR/app_pojavlauncher/src/main/jniLibs/arm64-v8a"
 mkdir -p "$DEST"
