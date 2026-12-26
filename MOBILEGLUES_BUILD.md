@@ -9,6 +9,11 @@ The previous parser searched for the text `uniform` without checking token
 boundaries, which could corrupt identifiers such as
 `_uniform_instance_00_03` and cause Minecraft's core terrain shaders to fail.
 
+Arya-Onyx also applies `patches/mobileglues/mc26x-output-arrays.patch`. It
+rewrites fragment output arrays into scalar outputs so mobile GLES drivers do
+not have to accept runtime indexing of fragment outputs. This is an experimental
+compatibility patch and must be validated on the target Mali-G57 device.
+
 The build script places the generated `libmobileglues.so` in
 `app_pojavlauncher/src/main/jniLibs/arm64-v8a`. The launcher already checks
 for that library before listing MobileGlues as a compatible renderer.
