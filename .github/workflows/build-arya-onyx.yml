@@ -88,10 +88,40 @@ jobs:
           chmod +x ./gradlew
           ./gradlew :app_pojavlauncher:assembleDebug --no-daemon
 
+      - name: Verify generated APK
+        id: verify_apk
+        shell: bash
+        run: |
+          APK="$(find app_pojavlauncher/build/outputs/apk/debug -maxdepth 1 -type f -name '*.apk' -print -quit)"
+          if [ -z "$APK" ]; then
+            echo "::error::No debug APK was generated."
+            exit 1
+          fi
+          echo "apk_path=$APK" >> "$GITHUB_OUTPUT"
+          echo "APK found: $APK"
+          ls -lh "$APK"
+
       - name: Upload debug APK
+        id: upload_apk
         uses: actions/upload-artifact@v4
         with:
           name: Arya-Onyx-debug-arm64
-          path: app_pojavlauncher/build/outputs/apk/debug/*.apk
+          path: ${{ steps.verify_apk.outputs.apk_path }}
           if-no-files-found: error
           retention-days: 7
+
+      - name: Add APK download link to run summary
+        if: success()
+        shell: bash
+        env:
+          APK_ARTIFACT_URL: ${{ steps.upload_apk.outputs.artifact-url }}
+        run: |
+          {
+            echo "## Arya-Onyx — APK Android"
+            echo
+            echo "[⬇️ Télécharger l'APK Arya-Onyx-debug-arm64]($APK_ARTIFACT_URL)"
+            echo
+            echo "L'artefact est également disponible dans la section **Artifacts** de cette exécution."
+            echo
+            echo "Conservation : 7 jours."
+          } >> "$GITHUB_STEP_SUMMARY"
