@@ -1,29 +1,40 @@
-name: Arya-Onyx Android test build
+name: Arya-Onyx Android build
 
 on:
+  push:
+    branches:
+      - Arya-Onyx
   workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  group: arya-onyx-build-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
+    name: Build Android APK and ARM64 MobileGlues
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 120
     steps:
       - name: Checkout Arya-Onyx
         uses: actions/checkout@v4
+        with:
+          submodules: recursive
 
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
+          cache: gradle
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
 
-      - name: Install Android NDK and CMake
+      - name: Install Android NDK, CMake and Ninja
         run: |
           sdkmanager "ndk;27.3.13750724" "cmake;3.22.1"
           sudo apt-get update
@@ -34,7 +45,7 @@ jobs:
           echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/27.3.13750724" >> "$GITHUB_ENV"
           echo "$ANDROID_HOME/cmake/3.22.1/bin" >> "$GITHUB_PATH"
 
-      - name: Build MobileGlues for ARM64 devices
+      - name: Build patched MobileGlues for ARM64
         run: bash scripts/build_mobileglues_arm64.sh
 
       - name: Set up Gradle
@@ -45,7 +56,7 @@ jobs:
           chmod +x ./gradlew
           ./gradlew :app_pojavlauncher:assembleDebug -x processDebugGoogleServices --no-daemon
 
-      - name: Upload test APK
+      - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:
           name: Arya-Onyx-debug-arm64
