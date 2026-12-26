@@ -1,0 +1,106 @@
+diff --git a/MobileGlues-cpp/gl/glsl/glsl_for_es.cpp b/MobileGlues-cpp/gl/glsl/glsl_for_es.cpp
+--- a/MobileGlues-cpp/gl/glsl/glsl_for_es.cpp
++++ b/MobileGlues-cpp/gl/glsl/glsl_for_es.cpp
+@@ -16,6 +16,7 @@
+ #include <iostream>
+ #include <fstream>
+ #include <string>
+ #include <regex>
++#include <vector>
+ #include <strstream>
+ #include <algorithm>
+ #include <sstream>
+@@ -741,6 +742,79 @@
+     return essl;
+ }
+ 
++// Some mobile GLES drivers reject dynamic indexing of fragment output arrays.
++// Minecraft's OIT terrain shaders can write such arrays with a loop variable.
++// Keep the array as a local temporary, then copy each element to a scalar
++// fragment output using a compile-time constant index at the end of main().
++static size_t find_main_close(const std::string& s) {
++    size_t p = s.find("void main");
++    if (p == std::string::npos) return std::string::npos;
++    p = s.find('{', p);
++    if (p == std::string::npos) return std::string::npos;
++    int depth = 0;
++    for (size_t i = p; i < s.size(); ++i) {
++        char c = s[i];
++        if (c == '/' && i + 1 < s.size() && s[i + 1] == '/') {
++            while (i < s.size() && s[i] != '\n') ++i;
++            continue;
++        }
++        if (c == '/' && i + 1 < s.size() && s[i + 1] == '*') {
++            i += 2;
++            while (i + 1 < s.size() && !(s[i] == '*' && s[i + 1] == '/')) ++i;
++            ++i;
++            continue;
++        }
++        if (c == '{') ++depth;
++        else if (c == '}') {
++            --depth;
++            if (depth == 0) return i;
++        }
++    }
++    return std::string::npos;
++}
++
++static std::string legalize_output_arrays(const std::string& glsl) {
++    static const std::regex re(
++        R"(layout\(location\s*=\s*(\d+)\)\s*(highp |mediump |lowp )?out\s+(highp |mediump |lowp )?(vec4|vec3|vec2|float|int|ivec4|uvec4)\s+([A-Za-z_]\w*)\s*\[\s*(\d+)\s*\]\s*;)");
++    struct output_array_t {
++        std::string name;
++        int location;
++        int size;
++    };
++    std::vector<output_array_t> arrays;
++    std::string out;
++    size_t last = 0;
++    for (auto it = std::sregex_iterator(glsl.begin(), glsl.end(), re);
++         it != std::sregex_iterator(); ++it) {
++        const std::smatch& m = *it;
++        output_array_t a;
++        a.location = std::stoi(m[1].str());
++        a.name = m[5].str();
++        a.size = std::stoi(m[6].str());
++        const std::string type = m[4].str();
++        const std::string precision = m[3].matched ? m[3].str()
++                : (m[2].matched ? m[2].str() : "highp ");
++
++        out.append(glsl, last, static_cast<size_t>(m.position()) - last);
++        out += precision + type + " " + a.name + "[" + std::to_string(a.size) + "];";
++        for (int i = 0; i < a.size; ++i) {
++            out += "\nlayout(location = " + std::to_string(a.location + i) + ") out "
++                    + precision + type + " _mg_out_" + a.name + "_" + std::to_string(i) + ";";
++        }
++        last = static_cast<size_t>(m.position() + m.length());
++        arrays.push_back(a);
++    }
++    if (arrays.empty()) return glsl;
++    out.append(glsl, last, std::string::npos);
++
++    const size_t close = find_main_close(out);
++    if (close == std::string::npos) return glsl;
++
++    std::string flush;
++    for (const auto& a : arrays) {
++        for (int i = 0; i < a.size; ++i) {
++            flush += "    _mg_out_" + a.name + "_" + std::to_string(i) + " = "
++                    + a.name + "[" + std::to_string(i) + "];\n";
++        }
++    }
++    out.insert(close, flush);
++    return out;
++}
++
+ static bool glslang_inited = false;
+ std::string GLSLtoGLSLES_2(const char* glsl_code, GLenum glsl_type, uint essl_version, int& return_code) {
+@@ -773,6 +847,9 @@
+     }
+     essl = processOutColorLocations(essl);
+     essl = forceSupporterOutput(essl);
++    if (glsl_type == GL_FRAGMENT_SHADER) {
++        essl = legalize_output_arrays(essl);
++    }
+ 
+     LOG_D("Originally GLSL to GLSL ES Complete: \n%s", essl.c_str())
