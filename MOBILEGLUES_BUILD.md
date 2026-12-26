@@ -1,0 +1,27 @@
+# MobileGlues ARM64 integration
+
+Arya-Onyx builds the MobileGlues native renderer from source for `arm64-v8a`.
+The build is pinned to MobileGL-Dev/MobileGlues commit
+`e341beb88fea57e9e4153d36efa0ba1333f77dc0` (MobileGlues 2.0.1 core).
+
+That upstream revision contains the token-aware GLSL uniform-default parser.
+The previous parser searched for the text `uniform` without checking token
+boundaries, which could corrupt identifiers such as
+`_uniform_instance_00_03` and cause Minecraft's core terrain shaders to fail.
+
+The build script places the generated `libmobileglues.so` in
+`app_pojavlauncher/src/main/jniLibs/arm64-v8a`. The launcher already checks
+for that library before listing MobileGlues as a compatible renderer.
+
+## Build and test
+
+Run the **Arya-Onyx Android test build** workflow manually from the Actions tab.
+It builds the native renderer first, then creates a debug APK and uploads it as
+the `Arya-Onyx-debug-arm64` artifact.
+
+This workflow does not modify the original `main` branch. It only builds the
+`Arya-Onyx` branch.
+
+MobileGlues is licensed under LGPL-2.1-only. Its source remains available at
+https://github.com/MobileGL-Dev/MobileGlues. The pinned source revision and
+build procedure are recorded here for reproducibility.
