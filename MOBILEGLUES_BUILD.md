@@ -9,6 +9,12 @@ The previous parser searched for the text `uniform` without checking token
 boundaries, which could corrupt identifiers such as
 `_uniform_instance_00_03` and cause Minecraft's core terrain shaders to fail.
 
+The ARM64 build also applies `patches/mobileglues/mc26x-output-arrays.patch`.
+It rewrites dynamically indexed fragment-output arrays into scalar outputs
+with constant locations, a compatibility path for Minecraft 26.x terrain
+shaders on mobile GLES drivers. The build checks that the patch applies to the
+pinned source and stops if it does not, rather than producing an APK without it.
+
 Arya-Onyx also applies `patches/mobileglues/mc26x-output-arrays.patch`. It
 rewrites fragment output arrays into scalar outputs so mobile GLES drivers do
 not have to accept runtime indexing of fragment outputs. This is an experimental
