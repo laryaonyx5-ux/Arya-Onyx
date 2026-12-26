@@ -1,9 +1,11 @@
 diff --git a/MobileGlues-cpp/gl/glsl/glsl_for_es.cpp b/MobileGlues-cpp/gl/glsl/glsl_for_es.cpp
 --- a/MobileGlues-cpp/gl/glsl/glsl_for_es.cpp
 +++ b/MobileGlues-cpp/gl/glsl/glsl_for_es.cpp
-@@ -16,6 +16,7 @@
+@@ -13,6 +13,7 @@
  #include <iostream>
  #include <fstream>
+ #include "../log.h"
+ #include "glslang/SPIRV/GlslangToSpv.h"
  #include <string>
  #include <regex>
 +#include <vector>
