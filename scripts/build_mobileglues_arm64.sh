@@ -23,12 +23,37 @@ git clone https://github.com/MobileGL-Dev/MobileGlues.git "$SOURCE_DIR"
 git -C "$SOURCE_DIR" checkout "$MOBILEGLUES_COMMIT"
 git -C "$SOURCE_DIR" submodule update --init --recursive
 
-# Minecraft 26.x can emit fragment-output arrays that are rejected by some
-# mobile GLES compilers when indexed dynamically. Apply the maintained
-# compatibility transform, and fail rather than silently building unpatched.
+# Apply the compatibility transform by matching exact upstream source
+# markers. This avoids brittle unified-diff line offsets.
 PATCH_FILE="$ROOT_DIR/patches/mobileglues/mc26x-output-arrays.patch"
-git -C "$SOURCE_DIR" apply --check "$PATCH_FILE"
-git -C "$SOURCE_DIR" apply "$PATCH_FILE"
+SOURCE_FILE="$SOURCE_DIR/MobileGlues-cpp/gl/glsl/glsl_for_es.cpp"
+python3 - "$SOURCE_FILE" "$PATCH_FILE" <<'PY'
+import pathlib, sys
+source_path, patch_path = map(pathlib.Path, sys.argv[1:])
+source = source_path.read_text()
+patch = patch_path.read_text().splitlines()
+hunks, current = [], None
+for line in patch:
+    if line.startswith("@@ "):
+        current = []
+        hunks.append(current)
+    elif current is not None and line.startswith("+") and not line.startswith("+++"):
+        current.append(line[1:])
+if len(hunks) != 2 or not all(hunks):
+    raise SystemExit("Expected two non-empty compatibility additions")
+helper = "\\n".join(hunks[0]) + "\\n"
+hook = "\\n".join(hunks[1]) + "\\n"
+anchor = "#define DEBUG 0\\n"
+if source.count(anchor) != 1 or "legalize_output_arrays" in source:
+    raise SystemExit("Unexpected upstream source: DEBUG marker missing/duplicated or patch already applied")
+source = source.replace(anchor, anchor + helper, 1)
+hook_anchor = "    essl = forceSupporterOutput(essl);\\n"
+if source.count(hook_anchor) != 1:
+    raise SystemExit("Could not uniquely locate ESSL post-processing marker")
+source = source.replace(hook_anchor, hook_anchor + hook, 1)
+source_path.write_text(source)
+print("Applied Minecraft 26.x output-array compatibility transform.")
+PY
 
 cmake -S "$SOURCE_DIR/MobileGlues-cpp" -B "$BUILD_DIR" -G Ninja \
   -DCMAKE_TOOLCHAIN_FILE="$NDK/build/cmake/android.toolchain.cmake" \
