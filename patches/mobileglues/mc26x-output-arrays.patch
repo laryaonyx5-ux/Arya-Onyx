@@ -9,7 +9,7 @@ diff --git a/MobileGlues-cpp/gl/glsl/glsl_for_es.cpp b/MobileGlues-cpp/gl/glsl/g
  #include <strstream>
  #include <algorithm>
  #include <sstream>
-@@ -741,6 +742,79 @@
+@@ -741,5 +742,84 @@
      return essl;
  }
  
