@@ -41,13 +41,13 @@ for line in patch:
         current.append(line[1:])
 if len(hunks) != 2 or not all(hunks):
     raise SystemExit("Expected two non-empty compatibility additions")
-helper = "\\n".join(hunks[0]) + "\\n"
-hook = "\\n".join(hunks[1]) + "\\n"
-anchor = "#define DEBUG 0\\n"
+helper = "\n".join(hunks[0]) + "\n"
+hook = "\n".join(hunks[1]) + "\n"
+anchor = "#define DEBUG 0\n"
 if source.count(anchor) != 1 or "legalize_output_arrays" in source:
     raise SystemExit("Unexpected upstream source: DEBUG marker missing/duplicated or patch already applied")
 source = source.replace(anchor, anchor + helper, 1)
-hook_anchor = "    essl = forceSupporterOutput(essl);\\n"
+hook_anchor = "    essl = forceSupporterOutput(essl);\n"
 if source.count(hook_anchor) != 1:
     raise SystemExit("Could not uniquely locate ESSL post-processing marker")
 source = source.replace(hook_anchor, hook_anchor + hook, 1)
