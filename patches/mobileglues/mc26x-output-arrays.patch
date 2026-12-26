@@ -1,7 +1,7 @@
 diff --git a/MobileGlues-cpp/gl/glsl/glsl_for_es.cpp b/MobileGlues-cpp/gl/glsl/glsl_for_es.cpp
 --- a/MobileGlues-cpp/gl/glsl/glsl_for_es.cpp
 +++ b/MobileGlues-cpp/gl/glsl/glsl_for_es.cpp
-@@ -22,1 +22,79 @@
+@@ -26,1 +26,79 @@
  #define DEBUG 0
  #define DEBUG 0
 +// Some mobile GLES drivers reject dynamic indexing of fragment output arrays.
