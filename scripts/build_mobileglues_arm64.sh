@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-ROOT_DIR="$(cd "$(dirname "\${BASH_SOURCE[0]}")/.." && pwd)"
-NDK="\${ANDROID_NDK_HOME:-\${ANDROID_NDK_ROOT:-}}"
+ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+NDK="${ANDROID_NDK_HOME:-${ANDROID_NDK_ROOT:-}}"
 if [[ -z "$NDK" || ! -f "$NDK/build/cmake/android.toolchain.cmake" ]]; then
   echo "ANDROID_NDK_HOME (or ANDROID_NDK_ROOT) must point to an installed Android NDK." >&2
   exit 1
@@ -12,7 +12,7 @@ fi
 # parser that fixes identifiers such as _uniform_instance_00_03 being mistaken
 # for a GLSL uniform declaration.
 MOBILEGLUES_COMMIT="e341beb88fea57e9e4153d36efa0ba1333f77dc0"
-WORK_DIR="\${RUNNER_TEMP:-/tmp}/arya-onyx-mobileglues"
+WORK_DIR="${RUNNER_TEMP:-/tmp}/arya-onyx-mobileglues"
 SOURCE_DIR="$WORK_DIR/MobileGlues"
 BUILD_DIR="$WORK_DIR/build-arm64"
 
