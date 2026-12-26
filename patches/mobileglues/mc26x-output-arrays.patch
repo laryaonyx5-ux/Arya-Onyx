@@ -7,7 +7,7 @@ diff --git a/MobileGlues-cpp/gl/glsl/glsl_for_es.cpp b/MobileGlues-cpp/gl/glsl/g
  #include <regex>
 +#include <vector>
  #include <strstream>
-@@ -741,4 +741,83 @@
+@@ -741,5 +741,84 @@
      return essl;
  }
  
@@ -92,7 +92,7 @@ diff --git a/MobileGlues-cpp/gl/glsl/glsl_for_es.cpp b/MobileGlues-cpp/gl/glsl/g
 +
  static bool glslang_inited = false;
  std::string GLSLtoGLSLES_2(const char* glsl_code, GLenum glsl_type, uint essl_version, int& return_code) {
-@@ -774,5 +853,8 @@
+@@ -774,6 +853,9 @@
      }
      essl = processOutColorLocations(essl);
      essl = forceSupporterOutput(essl);
