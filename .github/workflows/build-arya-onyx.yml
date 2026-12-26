@@ -53,10 +53,39 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
+      - name: Provide CI-only Firebase configuration
+        run: |
+          cat > app_pojavlauncher/google-services.json <<'JSON'
+          {
+            "project_info": {
+              "project_number": "123456789012",
+              "project_id": "arya-onyx-ci",
+              "storage_bucket": "arya-onyx-ci.appspot.com"
+            },
+            "client": [
+              {
+                "client_info": {
+                  "mobilesdk_app_id": "1:123456789012:android:0000000000000000000000",
+                  "android_client_info": {
+                    "package_name": "com.cslaucher.plus.debug"
+                  }
+                },
+                "api_key": [
+                  { "current_key": "CI_ONLY_NOT_A_REAL_FIREBASE_KEY" }
+                ],
+                "services": {
+                  "appinvite_service": { "other_platform_oauth_client": [] }
+                }
+              }
+            ],
+            "configuration_version": "1"
+          }
+          JSON
+
       - name: Build debug APK
         run: |
           chmod +x ./gradlew
-          ./gradlew :app_pojavlauncher:assembleDebug -x processDebugGoogleServices --no-daemon
+          ./gradlew :app_pojavlauncher:assembleDebug --no-daemon
 
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
