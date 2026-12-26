@@ -18,7 +18,10 @@ pinned source and stops if it does not, rather than producing an APK without it.
 Arya-Onyx also applies `patches/mobileglues/mc26x-output-arrays.patch`. It
 rewrites fragment output arrays into scalar outputs so mobile GLES drivers do
 not have to accept runtime indexing of fragment outputs. This is an experimental
-compatibility patch and must be validated on the target Mali-G57 device.
+compatibility patch and must be validated on the target Mali-G57 device. The
+transformation is adapted from the LGPL-2.1 community patch by
+[Dap-boss](https://github.com/Dap-boss/MobileGlues-MC26.3-patch), adjusted to
+the pinned MobileGlues 2.0.1 source layout; it is not an official upstream fix.
 
 The build script places the generated `libmobileglues.so` in
 `app_pojavlauncher/src/main/jniLibs/arm64-v8a`. The launcher already checks
