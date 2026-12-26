@@ -29,7 +29,6 @@ git -C "$SOURCE_DIR" submodule update --init --recursive
 PATCH_FILE="$ROOT_DIR/patches/mobileglues/mc26x-output-arrays.patch"
 git -C "$SOURCE_DIR" apply --check "$PATCH_FILE"
 git -C "$SOURCE_DIR" apply "$PATCH_FILE"
-git -C "$SOURCE_DIR" apply "$ROOT_DIR/patches/mobileglues/mc26x-output-arrays.patch"
 
 cmake -S "$SOURCE_DIR/MobileGlues-cpp" -B "$BUILD_DIR" -G Ninja \
   -DCMAKE_TOOLCHAIN_FILE="$NDK/build/cmake/android.toolchain.cmake" \
