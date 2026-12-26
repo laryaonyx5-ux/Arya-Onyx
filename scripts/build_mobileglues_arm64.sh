@@ -22,6 +22,13 @@ mkdir -p "$WORK_DIR"
 git clone https://github.com/MobileGL-Dev/MobileGlues.git "$SOURCE_DIR"
 git -C "$SOURCE_DIR" checkout "$MOBILEGLUES_COMMIT"
 git -C "$SOURCE_DIR" submodule update --init --recursive
+
+# Minecraft 26.x can emit fragment-output arrays that are rejected by some
+# mobile GLES compilers when indexed dynamically. Apply the maintained
+# compatibility transform, and fail rather than silently building unpatched.
+PATCH_FILE="$ROOT_DIR/patches/mobileglues/mc26x-output-arrays.patch"
+git -C "$SOURCE_DIR" apply --check "$PATCH_FILE"
+git -C "$SOURCE_DIR" apply "$PATCH_FILE"
 git -C "$SOURCE_DIR" apply "$ROOT_DIR/patches/mobileglues/mc26x-output-arrays.patch"
 
 cmake -S "$SOURCE_DIR/MobileGlues-cpp" -B "$BUILD_DIR" -G Ninja \
