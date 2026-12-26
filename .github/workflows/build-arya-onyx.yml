@@ -60,7 +60,8 @@ jobs:
             "project_info": {
               "project_number": "123456789012",
               "project_id": "arya-onyx-ci",
-              "storage_bucket": "arya-onyx-ci.appspot.com"
+              "storage_bucket": "arya-onyx-ci.appspot.com",
+              "firebase_url": "https://arya-onyx-ci-default-rtdb.firebaseio.com"
             },
             "client": [
               {
